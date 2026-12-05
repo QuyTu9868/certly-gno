@@ -1,59 +1,59 @@
 1
-00:00:00,067 --> 00:00:14,643
+00:00:00,028 --> 00:00:14,413
 A certificate PDF takes two minutes to fake. Checking a real one usually takes an email and a few days.
 
 2
-00:00:14,643 --> 00:00:25,894
+00:00:14,413 --> 00:00:25,673
 Certly puts certificates on Gno.land. Each one is signed by the issuer's wallet, and anyone can check it from a link.
 
 3
-00:00:25,894 --> 00:00:33,758
+00:00:25,673 --> 00:00:33,915
 An employer gets a certificate ID. They type it in. No wallet, no account.
 
 4
-00:00:33,758 --> 00:00:40,759
+00:00:33,915 --> 00:00:40,920
 The answer comes first: valid, signed by Certly Demo Academy, not revoked.
 
 5
-00:00:40,759 --> 00:00:51,290
+00:00:40,920 --> 00:00:51,333
 They can also check the PDF itself. The page stores its SHA-256 fingerprint, and has a form to compare it.
 
 6
-00:00:51,290 --> 00:01:01,703
+00:00:51,333 --> 00:01:01,490
 Paste the fingerprint of the file you received. If one pixel changed, it would not match.
 
 7
-00:01:01,703 --> 00:01:09,713
+00:01:01,490 --> 00:01:09,504
 If an issuer makes a mistake, they revoke it. The certificate stays public, marked revoked, with the reason.
 
 8
-00:01:09,713 --> 00:01:15,023
+00:01:09,504 --> 00:01:15,609
 Nobody can quietly delete history.
 
 9
-00:01:15,023 --> 00:01:25,064
+00:01:15,609 --> 00:01:25,653
 Learners get one link for all their certificates, ready for a CV. Accepted means the learner confirmed it with their own wallet.
 
 10
-00:01:25,064 --> 00:01:37,958
+00:01:25,653 --> 00:01:38,606
 Issuing is one signed transaction. Register once, then sign each certificate from your wallet.
 
 11
-00:01:37,958 --> 00:01:48,704
+00:01:38,606 --> 00:01:48,722
 Every certificate in this table was issued that way, one at a time or as a batch.
 
 12
-00:01:48,704 --> 00:01:59,748
+00:01:48,722 --> 00:01:59,770
 Issuers can also use these forms in gnoweb: register, issue, issue to a whole class of up to 50, revoke, and accept.
 
 13
-00:01:59,748 --> 00:02:14,191
+00:01:59,770 --> 00:02:14,069
 Other realms can use it too. HasCert answers in a single lookup, so a DAO or a course realm can gate features on a real certificate.
 
 14
-00:02:14,191 --> 00:02:24,227
+00:02:14,069 --> 00:02:24,096
 And it says what it does not prove. The chain proves which wallet signed. Check that wallet on the issuer's own website.
 
 15
-00:02:24,227 --> 00:02:31,230
+00:02:24,096 --> 00:02:31,108
 Certly. Live on Gno.land testnet. Code and tests on GitHub.

@@ -6,6 +6,8 @@ A school, club or event organizer registers once and signs each certificate from
 
 **Live on testnet (onyx-1):** https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/certly/v2
 
+**Source code:** https://github.com/QuyTu9868/certly-gno
+
 Examples on that deployment:
 - A valid certificate with a PDF fingerprint: [cert/1](https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/certly/v2:cert/1)
 - A revoked certificate: [cert/2](https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/certly/v2:cert/2)

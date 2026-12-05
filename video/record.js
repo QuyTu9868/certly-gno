@@ -58,7 +58,7 @@ const term = (title, lines) => `<html><body style="margin:0;background:#1e1e1e;c
   // 9
   await go(BASE + ':cert/1'); await mark('What this proves'); scene('And it says what it does not prove. The chain proves which wallet signed. Check that wallet on the issuer\'s own website.'); await wait(10000);
   // 10
-  await page.goto('about:blank'); await page.setContent(card('Certly', 'Live on Gno.land testnet onyx-1<br>onyx.testnets.gno.land/r/g1arsnq04.../certly<br>Open source, MIT')); scene('Certly. Live on Gno.land testnet. Code and tests on GitHub.'); await wait(7000);
+  await page.goto('about:blank'); await page.setContent(card('Certly', 'Live on Gno.land testnet onyx-1<br>onyx.testnets.gno.land/r/g1arsnq04.../certly/v2<br>github.com/QuyTu9868/certly-gno<br>Open source, MIT')); scene('Certly. Live on Gno.land testnet. Code and tests on GitHub.'); await wait(7000);
 
   const end = (Date.now() - t0) / 1000;
   await ctx.close(); await browser.close();
