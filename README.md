@@ -44,7 +44,9 @@ Pages rendered by `Render(path)`:
 
 ## How to use
 
-**Check a certificate.** Open the live link, type the ID, press submit. To check a PDF you received, compute its fingerprint and paste it into the form on the certificate page. The page answers match or no match:
+**Check a certificate.** Open the live link, type the ID, press submit. Step-by-step PDF check with real sample files: [docs/verify-a-pdf.md](docs/verify-a-pdf.md).
+
+ To check a PDF you received, compute its fingerprint and paste it into the form on the certificate page. The page answers match or no match:
 
 ```sh
 # Windows PowerShell
