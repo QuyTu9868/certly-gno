@@ -5,3 +5,5 @@
 # file video nặng, tải lên YouTube thay vì commit
 video/*.mp4
 video/*.webm
+*.m4a
+video/voice_tmp/

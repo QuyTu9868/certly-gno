@@ -4,7 +4,7 @@ Luật (đọc lại 05/12/2026): chỉ yêu cầu "a demo video showing the pro
 
 Bản đã quay (05/12, realm v2): 2 phút 31 giây, quay màn hình 1080p, phụ đề tiếng Anh (lời thoại bên dưới chính là phụ đề).
 
-Video quay tự động bằng `video/record.js` trên trang testnet thật. Phụ đề và mốc thời gian: `video/subtitles.srt`. Giọng đọc: người dùng tự đọc theo file phụ đề, ghép sau.
+Video quay tự động bằng `video/record.js` trên trang testnet thật. Phụ đề và mốc thời gian: `video/subtitles.srt`. Giọng đọc: edge-tts, giọng en-US-AndrewNeural, tạo và ghép bằng `video/voice.py`. Kết quả: `video/certly-demo.mp4`.
 
 | # | Thời gian | Hình (bạn quay gì) | Lời thoại / phụ đề (tiếng Anh) |
 |---|---|---|---|
