@@ -16,7 +16,7 @@ var ( // các ví giả dùng trong test
 func TestIssueAndVerify(cur realm, t *testing.T) { // đường đúng: đăng ký, cấp, tra [tự đặt]
 	testing.SetRealm(testing.NewUserRealm(alice))                        // alice gọi
 	RegisterIssuer(cross(cur), "Alice Academy", "https://alice.example") // đăng ký người cấp
-	id := Issue(cross(cur), "Bob", bob.String(), "Gno 101", hash)        // cấp cho bob [tự đặt]
+	id := Issue(cross(cur), "t-1", "Bob", bob.String(), "Gno 101", hash) // cấp cho bob [tự đặt]
 	uassert.True(t, IsValid(id))                                         // chứng chỉ còn hiệu lực
 	uassert.True(t, VerifyFile(id, strings.ToUpper(hash)))               // mã băm khớp, không phân biệt hoa thường
 	uassert.False(t, VerifyFile(id, strings.Repeat("cd", 32)))           // mã băm khác thì không khớp
@@ -38,15 +38,15 @@ func TestRegisterTwiceKeepsHeight(cur realm, t *testing.T) { // gọi lặp: đ�
 } // hết test
 
 func TestNotIssuer(cur realm, t *testing.T) { // sai quyền: chưa đăng ký mà cấp
-	testing.SetRealm(testing.NewUserRealm(bob))                                                                            // bob chưa đăng ký
-	uassert.AbortsWithMessage(t, cur, "caller is not a registered issuer", func() { Issue(cross(cur), "X", "", "T", "") }) // cấp 1 bị từ chối
-	uassert.AbortsWithMessage(t, cur, "caller is not a registered issuer", func() { IssueBatch(cross(cur), "T", "X,") })   // cấp hàng loạt bị từ chối
+	testing.SetRealm(testing.NewUserRealm(bob))                                                                                   // bob chưa đăng ký
+	uassert.AbortsWithMessage(t, cur, "caller is not a registered issuer", func() { Issue(cross(cur), "t-2", "X", "", "T", "") }) // cấp 1 bị từ chối
+	uassert.AbortsWithMessage(t, cur, "caller is not a registered issuer", func() { IssueBatch(cross(cur), "T", "x|||X") })       // cấp hàng loạt bị từ chối
 } // hết test
 
 func TestRevoke(cur realm, t *testing.T) { // thu hồi: đúng quyền, sai quyền, gọi lặp
 	testing.SetRealm(testing.NewUserRealm(alice))                                                              // alice gọi
 	RegisterIssuer(cross(cur), "Alice Academy", "https://alice.example")                                       // đăng ký
-	id := Issue(cross(cur), "Bob", bob.String(), "Gno 201", "")                                                // cấp chứng chỉ [tự đặt]
+	id := Issue(cross(cur), "t-3", "Bob", bob.String(), "Gno 201", "")                                         // cấp chứng chỉ [tự đặt]
 	testing.SetRealm(testing.NewUserRealm(bob))                                                                // bob thử thu hồi
 	uassert.AbortsWithMessage(t, cur, "only the issuer can revoke", func() { Revoke(cross(cur), id, "nope") }) // sai quyền
 	testing.SetRealm(testing.NewUserRealm(alice))                                                              // alice thu hồi
@@ -64,23 +64,23 @@ func TestBadInput(cur realm, t *testing.T) { // sai input
 	uassert.AbortsWithMessage(t, cur, "name is required", func() { RegisterIssuer(cross(cur), "", "https://a.example") })                 // thiếu tên
 	RegisterIssuer(cross(cur), "Alice Academy", "https://alice.example")                                                                  // đăng ký hợp lệ
 	long := strings.Repeat("x", 101)                                                                                                      // chuỗi quá dài [tự đặt]
-	uassert.AbortsWithMessage(t, cur, "title is too long", func() { Issue(cross(cur), "Bob", "", long, "") })                             // tên khóa quá dài
-	uassert.AbortsWithMessage(t, cur, "recipient name is required", func() { Issue(cross(cur), "", "", "T", "") })                        // thiếu tên người nhận
-	uassert.AbortsWithMessage(t, cur, "recipient name must be one line", func() { Issue(cross(cur), "a\nb", "", "T", "") })               // có xuống dòng
-	uassert.AbortsWithMessage(t, cur, "invalid recipient address", func() { Issue(cross(cur), "Bob", "g1notvalid", "T", "") })            // địa chỉ sai
-	uassert.AbortsWithMessage(t, cur, "file hash must be 64 hex characters", func() { Issue(cross(cur), "Bob", "", "T", "zz") })          // mã băm sai
+	uassert.AbortsWithMessage(t, cur, "title is too long", func() { Issue(cross(cur), "t-4", "Bob", "", long, "") })                      // tên khóa quá dài
+	uassert.AbortsWithMessage(t, cur, "recipient name is required", func() { Issue(cross(cur), "t-5", "", "", "T", "") })                 // thiếu tên người nhận
+	uassert.AbortsWithMessage(t, cur, "recipient name must be one line", func() { Issue(cross(cur), "t-6", "a\nb", "", "T", "") })        // có xuống dòng
+	uassert.AbortsWithMessage(t, cur, "invalid recipient address", func() { Issue(cross(cur), "t-7", "Bob", "g1notvalid", "T", "") })     // địa chỉ sai
+	uassert.AbortsWithMessage(t, cur, "file hash must be 64 hex characters", func() { Issue(cross(cur), "t-8", "Bob", "", "T", "zz") })   // mã băm sai
 } // hết test
 
 func TestIssueBatch(cur realm, t *testing.T) { // cấp hàng loạt: đúng, rỗng, quá nhiều
 	testing.SetRealm(testing.NewUserRealm(alice))                                                                           // alice gọi
 	RegisterIssuer(cross(cur), "Alice Academy", "https://alice.example")                                                    // đăng ký
-	out := IssueBatch(cross(cur), "Workshop", "Bob,"+bob.String()+"; Carol ,")                                              // cấp cho 2 người [tự đặt]
+	out := IssueBatch(cross(cur), "Workshop", "b-1|"+bob.String()+"|"+hash+"|Bob; b-2 ||| Smith, Carol ")                   // cấp cho 2 người [tự đặt]
 	ids := strings.Split(out, ",")                                                                                          // tách mã số [tự đặt]
 	uassert.Equal(t, 2, len(ids))                                                                                           // đúng 2 chứng chỉ
 	uassert.True(t, HasCert(bob, alice, "Workshop"))                                                                        // bob có chứng chỉ
 	c := certs.Get(certKey(lastID)).(*Cert)                                                                                 // chứng chỉ thứ 2 [tự đặt]
-	uassert.Equal(t, "Carol", c.RecipientName)                                                                              // tên đã bỏ khoảng trắng
+	uassert.Equal(t, "Smith, Carol", c.RecipientName)                                                                       // tên đã bỏ khoảng trắng
 	uassert.AbortsWithMessage(t, cur, "recipients must have 1 to 50 entries", func() { IssueBatch(cross(cur), "W", "") })   // rỗng
-	many := strings.Repeat("X,;", 50) + "X,"                                                                                // 51 người [tự đặt]
+	many := strings.Repeat("x|||X;", 50) + "x|||X"                                                                          // 51 người [tự đặt]
 	uassert.AbortsWithMessage(t, cur, "recipients must have 1 to 50 entries", func() { IssueBatch(cross(cur), "W", many) }) // quá nhiều
 } // hết test

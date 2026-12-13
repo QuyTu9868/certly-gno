@@ -20,7 +20,7 @@ func TestRenderEmptyAndErrors(cur realm, t *testing.T) { // trang rỗng và tra
 func TestRenderCertAndInjection(cur realm, t *testing.T) { // trang chứng chỉ và chống chèn markdown [tự đặt]
 	testing.SetRealm(testing.NewUserRealm(alice))                                          // alice gọi
 	RegisterIssuer(cross(cur), "Evil [click](https://phish.example)", "https://a.example") // tên người cấp chứa link lừa
-	id := Issue(cross(cur), "Bob | <b>x</b>", "", "Gno *301*", hash)                       // tên người nhận chứa ký tự phá bảng và HTML [tự đặt]
+	id := Issue(cross(cur), "t-14", "Bob | <b>x</b>", "", "Gno *301*", hash)               // tên người nhận chứa ký tự phá bảng và HTML [tự đặt]
 	page := Render("check?id=" + strconv.Itoa(id))                                         // mở qua form tra cứu [tự đặt]
 	uassert.True(t, strings.Contains(page, "**Valid.**"))                                  // kết luận hợp lệ hiện trước
 	uassert.False(t, strings.Contains(page, "](https://phish.example)"))                   // link lừa không còn là link

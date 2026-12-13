@@ -1,3 +1,5 @@
+// Package certly lets schools issue certificates that anyone can check on gnoweb and any realm can query.
+// Comments are in Vietnamese; SPEC.md has the design in English.
 package certly // realm Certly: cấp và tra cứu chứng chỉ [tự đặt]
 
 import ( // các thư viện dùng trong file
@@ -11,43 +13,52 @@ import ( // các thư viện dùng trong file
 	"gno.land/p/nt/markdown/sanitize/v0" // lọc ký tự ẩn trước khi lưu
 ) // hết import
 
+// AccreditedTitle là tên chứng chỉ dành riêng: đơn vị kiểm định cấp nó cho ví của trường.
+const AccreditedTitle = "Accredited issuer" // [tự đặt]
+
 const ( // giới hạn độ dài và số lượng, chống phình dữ liệu
 	maxName    = 64  // tên người nhận hoặc người cấp tối đa 64 ký tự [tự đặt]
 	maxTitle   = 100 // tên khóa học tối đa 100 ký tự [tự đặt]
 	maxWebsite = 100 // website tối đa 100 ký tự [tự đặt]
 	maxReason  = 140 // lý do thu hồi tối đa 140 ký tự [tự đặt]
+	maxRef     = 40  // mã do người cấp tự đặt tối đa 40 ký tự [tự đặt]
 	maxBatch   = 50  // cấp hàng loạt tối đa 50 người [tự đặt]
 ) // hết const
 
 type Issuer struct { // thông tin người cấp [tự đặt]
-	Addr    address // địa chỉ ví người cấp [tự đặt]
-	Name    string  // tên hiển thị hiện tại [tự đặt]
-	Website string  // website để người khác đối chiếu địa chỉ ví [tự đặt]
-	Height  int64   // block lúc đăng ký [tự đặt]
-	Count   int     // số chứng chỉ đã cấp [tự đặt]
+	Addr       address // địa chỉ ví người cấp [tự đặt]
+	Name       string  // tên hiển thị hiện tại [tự đặt]
+	Website    string  // website để người khác đối chiếu địa chỉ ví [tự đặt]
+	Height     int64   // block lúc đăng ký [tự đặt]
+	Count      int     // số chứng chỉ đã cấp [tự đặt]
+	LastID     int     // chứng chỉ mới nhất đã cấp, 0 là chưa có [tự đặt]
+	Accreditor address // đơn vị kiểm định mà người cấp khai, có thể rỗng [tự đặt]
 } // hết Issuer
 
 type Cert struct { // một chứng chỉ [tự đặt]
-	ID            int       // mã số chứng chỉ [tự đặt]
-	Issuer        address   // ví đã cấp [tự đặt]
-	IssuerName    string    // tên người cấp lúc cấp, không đổi theo tên mới [tự đặt]
-	RecipientName string    // tên người nhận [tự đặt]
-	RecipientAddr address   // ví người nhận, có thể rỗng [tự đặt]
-	Title         string    // tên khóa học hoặc giải thưởng [tự đặt]
-	FileHash      string    // mã băm sha256 của file PDF, có thể rỗng [tự đặt]
-	Height        int64     // block lúc cấp [tự đặt]
-	IssuedAt      time.Time // thời gian lúc cấp [tự đặt]
-	Revoked       bool      // đã thu hồi chưa [tự đặt]
-	Accepted      bool      // người nhận đã xác nhận bằng ví chưa [tự đặt]
-	RevokeReason  string    // lý do thu hồi [tự đặt]
+	Ref           string  // mã do người cấp tự đặt, biết trước khi cấp để in lên PDF [tự đặt]
+	ID            int     // mã số chứng chỉ [tự đặt]
+	Issuer        address // ví đã cấp [tự đặt]
+	IssuerName    string  // tên người cấp lúc cấp, không đổi theo tên mới [tự đặt]
+	RecipientName string  // tên người nhận [tự đặt]
+	RecipientAddr address // ví người nhận, có thể rỗng [tự đặt]
+	Title         string  // tên khóa học hoặc giải thưởng [tự đặt]
+	FileHash      string  // mã băm sha256 của file PDF, có thể rỗng [tự đặt]
+	Height        int64   // block lúc cấp [tự đặt]
+	IssuedAt      int64   // thời gian lúc cấp, dạng giây Unix [tự đặt]
+	PrevIssued    int     // chứng chỉ liền trước của cùng người cấp, 0 là hết [tự đặt]
+	PrevHeld      int     // chứng chỉ liền trước của cùng ví người nhận, 0 là hết [tự đặt]
+	Revoked       bool    // đã thu hồi chưa [tự đặt]
+	Accepted      bool    // người nhận đã xác nhận bằng ví chưa [tự đặt]
+	RevokeReason  string  // lý do thu hồi [tự đặt]
 } // hết Cert
 
 var ( // dữ liệu lưu trên chain
 	issuers      avl.Tree // địa chỉ người cấp -> *Issuer [tự đặt]
 	certs        avl.Tree // mã số đệm 0 -> *Cert [tự đặt]
-	byIssuer     avl.Tree // "người cấp/mã số" -> true, mỗi chứng chỉ một khóa riêng [tự đặt]
+	refs         avl.Tree // "người cấp/mã tự đặt" -> mã số [tự đặt]
 	holderIndex  avl.Tree // "người nhận/người cấp/tên khóa" -> số chứng chỉ còn hiệu lực [tự đặt]
-	holderCerts  avl.Tree // "người nhận/mã số" -> true, cho trang hồ sơ người nhận [tự đặt]
+	holders      avl.Tree // ví người nhận -> mã số chứng chỉ mới nhất, cho trang hồ sơ [tự đặt]
 	lastID       int      // mã số lớn nhất đã cấp [tự đặt]
 	revokedCount int      // số chứng chỉ đã thu hồi, để trang chủ không phải đếm lại [tự đặt]
 ) // hết var
@@ -63,42 +74,61 @@ func RegisterIssuer(cur realm, name, website string) { // [tự đặt]
 	} // hết if
 	iss := &Issuer{Addr: caller, Name: name, Website: website, Height: runtime.ChainHeight()} // thông tin mới [tự đặt]
 	if old, ok := issuers.Get(caller.String()).(*Issuer); ok {                                // đã đăng ký trước đó [tự đặt: old]
-		iss.Height, iss.Count = old.Height, old.Count // giữ block đăng ký đầu và số đã cấp
+		iss.Height, iss.Count, iss.LastID, iss.Accreditor = old.Height, old.Count, old.LastID, old.Accreditor // giữ mọi thứ trừ tên và website
 	} // hết if
 	issuers.Set(caller.String(), iss)                                       // lưu người cấp
 	chain.Emit("IssuerRegistered", "issuer", caller.String(), "name", name) // báo cho indexer
 } // hết RegisterIssuer
 
-// Issue cấp một chứng chỉ, trả về mã số.
-func Issue(cur realm, recipientName, recipientAddr, title, fileHash string) int { // [tự đặt]
-	iss := mustIssuer(cur.Previous().Address())                                            // phải là người cấp đã đăng ký [tự đặt]
-	recipientName, title = clean(recipientName), clean(title)                              // bỏ ký tự ẩn
-	mustText(checkCert(recipientName, recipientAddr, title, strings.ToLower(fileHash)))    // kiểm tra input
-	return createCert(iss, recipientName, recipientAddr, title, strings.ToLower(fileHash)) // cấp và trả mã số
+// SetAccreditor khai đơn vị kiểm định của người cấp. Chỉ được khi đơn vị đó đã cấp chứng chỉ AccreditedTitle cho ví này.
+func SetAccreditor(cur realm, accreditor address) { // [tự đặt]
+	caller := cur.Previous().Address() // ví đang gọi hàm [tự đặt]
+	iss := mustIssuer(caller)          // phải là người cấp đã đăng ký [tự đặt]
+	if accreditor == caller {          // tự kiểm định cho mình
+		panic("an issuer cannot accredit itself") // từ chối giao dịch
+	} // hết if
+	if !HasCert(caller, accreditor, AccreditedTitle) { // chưa được kiểm định
+		panic("this accreditor has not accredited the caller") // từ chối giao dịch
+	} // hết if
+	iss.Accreditor = accreditor                                                               // lưu đơn vị kiểm định
+	chain.Emit("AccreditorSet", "issuer", caller.String(), "accreditor", accreditor.String()) // báo cho indexer
+} // hết SetAccreditor
+
+// Issue cấp một chứng chỉ, trả về mã số. ref do người cấp tự đặt, in được lên PDF trước khi tính mã băm.
+func Issue(cur realm, ref, recipientName, recipientAddr, title, fileHash string) int { // [tự đặt]
+	iss := mustIssuer(cur.Previous().Address())                                                    // phải là người cấp đã đăng ký [tự đặt]
+	recipientName, title, fileHash = clean(recipientName), clean(title), strings.ToLower(fileHash) // chuẩn hóa input
+	mustText(checkCert(iss, ref, recipientName, recipientAddr, title, fileHash))                   // kiểm tra input
+	return createCert(iss, ref, recipientName, recipientAddr, title, fileHash)                     // cấp và trả mã số
 } // hết Issue
 
-// IssueBatch cấp cho nhiều người cùng một khóa. recipients dạng "Tên,địa chỉ;Tên2,".
+// IssueBatch cấp cho nhiều người cùng một khóa. Mỗi người dạng "ref|ví|mã băm|tên", cách nhau dấu ;. Ví và mã băm có thể rỗng.
 func IssueBatch(cur realm, title, recipients string) string { // [tự đặt]
-	iss := mustIssuer(cur.Previous().Address())                       // phải là người cấp đã đăng ký [tự đặt]
-	title = clean(title)                                              // bỏ ký tự ẩn
-	parts := strings.Split(strings.TrimSpace(recipients), ";")        // tách từng người [tự đặt]
-	if strings.TrimSpace(recipients) == "" || len(parts) > maxBatch { // rỗng hoặc quá nhiều
+	iss := mustIssuer(cur.Previous().Address())                                            // phải là người cấp đã đăng ký [tự đặt]
+	title = clean(title)                                                                   // bỏ ký tự ẩn
+	if strings.TrimSpace(recipients) == "" || strings.Count(recipients, ";") >= maxBatch { // rỗng hoặc quá nhiều
 		panic("recipients must have 1 to 50 entries") // từ chối giao dịch
 	} // hết if
-	names, addrs := make([]string, len(parts)), make([]string, len(parts)) // tên và ví từng người [tự đặt]
-	for i, p := range parts {                                              // kiểm tra hết trước khi cấp [tự đặt: i, p]
-		fields := strings.SplitN(p, ",", 2)            // tách tên và địa chỉ [tự đặt]
-		names[i] = clean(strings.TrimSpace(fields[0])) // tên đã làm sạch
-		if len(fields) == 2 {                          // có phần địa chỉ
-			addrs[i] = strings.TrimSpace(fields[1]) // lấy địa chỉ
+	list, seen := [][]string{}, map[string]bool{}      // các dòng đã làm sạch, và mã đã gặp trong lượt này [tự đặt]
+	for i, p := range strings.Split(recipients, ";") { // kiểm tra hết trước khi cấp [tự đặt: i, p]
+		f := strings.SplitN(p, "|", 4)       // ref, ví, mã băm, tên; tên đứng cuối nên được chứa dấu phẩy [tự đặt]
+		e := "expected ref|wallet|hash|name" // lỗi mặc định [tự đặt]
+		if len(f) == 4 {                     // đủ 4 phần
+			f[0], f[1], f[2], f[3] = strings.TrimSpace(f[0]), strings.TrimSpace(f[1]), strings.ToLower(strings.TrimSpace(f[2])), clean(strings.TrimSpace(f[3])) // làm sạch
+			e = checkCert(iss, f[0], f[3], f[1], title, f[2])                                                                                                   // kiểm tra input
+			if e == "" && seen[f[0]] {                                                                                                                          // trùng mã trong cùng lượt
+				e = "ref already used by this issuer" // báo trùng
+			} // hết if
+			seen[f[0]] = true // ghi mã đã gặp
 		} // hết if
-		if e := checkCert(names[i], addrs[i], title, ""); e != "" { // sai input
+		if e != "" { // có lỗi
 			panic("entry " + strconv.Itoa(i+1) + ": " + e) // báo đúng người thứ mấy
 		} // hết if
+		list = append(list, f) // dòng hợp lệ
 	} // hết for
-	ids := make([]string, len(parts)) // mã số đã cấp, dạng chữ [tự đặt]
-	for i := range parts {            // cấp từng người
-		ids[i] = strconv.Itoa(createCert(iss, names[i], addrs[i], title, "")) // cấp và ghi mã số
+	ids := []string{}        // mã số đã cấp, dạng chữ [tự đặt]
+	for _, f := range list { // cấp từng người
+		ids = append(ids, strconv.Itoa(createCert(iss, f[0], f[3], f[1], title, f[2]))) // cấp và ghi mã số
 	} // hết for
 	return strings.Join(ids, ",") // trả về các mã số, cách nhau dấu phẩy
 } // hết IssueBatch
@@ -160,11 +190,17 @@ func HasCert(holder, issuer address, title string) bool { // [tự đặt]
 	return n > 0                                                           // có ít nhất 1
 } // hết HasCert
 
+// HasCertUnder như HasCert, nhưng người cấp còn phải đang được đơn vị kiểm định accreditor công nhận. Chỉ đọc, tra 2 lần.
+func HasCertUnder(holder, issuer, accreditor address, title string) bool { // [tự đặt]
+	return HasCert(holder, issuer, title) && HasCert(issuer, accreditor, AccreditedTitle) // cả hai còn hiệu lực
+} // hết HasCertUnder
+
 // createCert tạo chứng chỉ sau khi input đã được kiểm tra.
-func createCert(iss *Issuer, recipientName, recipientAddr, title, fileHash string) int { // [tự đặt]
+func createCert(iss *Issuer, ref, recipientName, recipientAddr, title, fileHash string) int { // [tự đặt]
 	lastID++    // tăng mã số
 	c := &Cert{ // tạo chứng chỉ mới [tự đặt: c]
 		ID:            lastID,                 // mã số mới
+		Ref:           ref,                    // mã người cấp tự đặt
 		Issuer:        iss.Addr,               // ví người cấp
 		IssuerName:    iss.Name,               // tên người cấp lúc này
 		RecipientName: recipientName,          // tên người nhận
@@ -172,23 +208,31 @@ func createCert(iss *Issuer, recipientName, recipientAddr, title, fileHash strin
 		Title:         title,                  // tên khóa
 		FileHash:      fileHash,               // mã băm file
 		Height:        runtime.ChainHeight(),  // block hiện tại
-		IssuedAt:      time.Now(),             // thời gian block hiện tại
+		IssuedAt:      time.Now().Unix(),      // thời gian block hiện tại
 	} // hết khởi tạo
-	certs.Set(certKey(lastID), c)                             // lưu chứng chỉ
-	byIssuer.Set(iss.Addr.String()+"/"+certKey(lastID), true) // ghi chỉ mục người cấp, một khóa riêng
-	iss.Count++                                               // tăng số đã cấp của người cấp
-	if recipientAddr != "" {                                  // có ví người nhận
-		k := holderKey(c.RecipientAddr, iss.Addr, title)         // khóa chỉ mục [tự đặt]
-		n, _ := holderIndex.Get(k).(int)                         // số hiện có [tự đặt]
-		holderIndex.Set(k, n+1)                                  // tăng thêm 1
-		holderCerts.Set(recipientAddr+"/"+certKey(lastID), true) // ghi vào hồ sơ người nhận
+	certs.Set(certKey(lastID), c)                 // lưu chứng chỉ
+	refs.Set(iss.Addr.String()+"/"+ref, lastID)   // ghi chỉ mục mã tự đặt
+	c.PrevIssued, iss.LastID = iss.LastID, lastID // nối vào danh sách của người cấp
+	iss.Count++                                   // tăng số đã cấp của người cấp
+	if recipientAddr != "" {                      // có ví người nhận
+		k := holderKey(c.RecipientAddr, iss.Addr, title) // khóa chỉ mục [tự đặt]
+		n, _ := holderIndex.Get(k).(int)                 // số hiện có [tự đặt]
+		holderIndex.Set(k, n+1)                          // tăng thêm 1
+		c.PrevHeld, _ = holders.Get(recipientAddr).(int) // nối vào danh sách của ví người nhận
+		holders.Set(recipientAddr, lastID)               // chứng chỉ mới nhất của ví
 	} // hết if
-	chain.Emit("CertIssued", "id", strconv.Itoa(lastID), "issuer", iss.Addr.String(), "recipient", recipientAddr) // báo cho indexer
-	return lastID                                                                                                 // trả mã số
+	chain.Emit("CertIssued", "id", strconv.Itoa(lastID), "ref", ref, "issuer", iss.Addr.String(), "recipient", recipientAddr) // báo cho indexer
+	return lastID                                                                                                             // trả mã số
 } // hết createCert
 
 // checkCert kiểm tra input của một chứng chỉ, trả về thông báo lỗi hoặc chuỗi rỗng.
-func checkCert(recipientName, recipientAddr, title, fileHash string) string { // [tự đặt]
+func checkCert(iss *Issuer, ref, recipientName, recipientAddr, title, fileHash string) string { // [tự đặt]
+	if !isRef(ref) { // mã tự đặt sai định dạng
+		return "ref must be 1 to 40 characters: a-z, 0-9 or -" // trả lỗi
+	} // hết if
+	if refs.Has(iss.Addr.String() + "/" + ref) { // mã đã dùng
+		return "ref already used by this issuer" // trả lỗi
+	} // hết if
 	if e := checkText("recipient name", recipientName, maxName); e != "" { // tên người nhận
 		return e // trả lỗi
 	} // hết if
@@ -248,6 +292,16 @@ func mustCert(id int) *Cert { // [tự đặt]
 	return c // trả chứng chỉ
 } // hết mustCert
 
+// isRef kiểm tra mã tự đặt: 1 đến 40 ký tự a-z, 0-9 hoặc -, để dùng được trong link.
+func isRef(s string) bool { // [tự đặt]
+	for _, r := range s { // duyệt từng ký tự [tự đặt: r]
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-') { // ký tự không cho phép
+			return false // không hợp lệ
+		} // hết if
+	} // hết for
+	return len(s) > 0 && len(s) <= maxRef // đúng độ dài
+} // hết isRef
+
 // isHex64 kiểm tra chuỗi đúng 64 ký tự 0-9, a-f.
 func isHex64(s string) bool { // [tự đặt]
 	if len(s) != 64 { // sai độ dài
@@ -275,21 +329,18 @@ func holderKey(holder, issuer address, title string) string { // [tự đặt]
 	return holder.String() + "/" + issuer.String() + "/" + title // ghép 3 phần bằng dấu /
 } // hết holderKey
 
-// pageIDs lấy một trang mã số trong chỉ mục dạng "chủ/mã số", mới nhất trước. Trả thêm cờ còn trang sau.
-func pageIDs(t *avl.Tree, owner string, page, size int) ([]int, bool) { // [tự đặt]
-	ids, skip, more := []int{}, page*size, false                        // kết quả, số khóa bỏ qua, còn trang sau [tự đặt]
-	t.ReverseIterate(owner+"/", owner+"0", func(k string, _ any) bool { // duyệt khóa của chủ này; '0' đứng ngay sau '/'
+// pageIDs đi ngược từ chứng chỉ id qua các con trỏ prev, trả một trang mã số và cờ còn trang sau.
+func pageIDs(id int, prev func(*Cert) int, page, size int) ([]int, bool) { // [tự đặt]
+	ids, skip := []int{}, page*size         // kết quả, số chứng chỉ bỏ qua [tự đặt]
+	for ; id > 0; id = prev(mustCert(id)) { // từ mới tới cũ
 		if skip > 0 { // chưa tới trang cần xem
-			skip--       // bỏ qua khóa này
-			return false // đi tiếp
+			skip--   // bỏ qua
+			continue // đi tiếp
 		} // hết if
 		if len(ids) == size { // đã đủ một trang
-			more = true // còn khóa phía sau
-			return true // dừng
+			return ids, true // còn trang sau
 		} // hết if
-		id, _ := strconv.Atoi(k[len(owner)+1:]) // lấy mã số từ khóa [tự đặt]
-		ids = append(ids, id)                   // ghi mã số
-		return false                            // đi tiếp
-	}) // hết duyệt
-	return ids, more // trả trang và cờ
+		ids = append(ids, id) // ghi mã số
+	} // hết for
+	return ids, false // hết danh sách
 } // hết pageIDs
