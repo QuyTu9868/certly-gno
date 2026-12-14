@@ -1,71 +1,75 @@
 1
-00:00:00,077 --> 00:00:12,357
+00:00:00,037 --> 00:00:13,208
 A certificate PDF takes two minutes to fake. Checking a real one usually takes an email and a few days.
 
 2
-00:00:12,357 --> 00:00:23,585
+00:00:13,208 --> 00:00:24,436
 Certly puts certificates on Gno.land. Each one is signed by the issuer's wallet, and anyone can check it from a link.
 
 3
-00:00:23,585 --> 00:00:29,693
+00:00:24,436 --> 00:00:30,671
 An employer gets a certificate ID. They type it in. No wallet, no account.
 
 4
-00:00:29,693 --> 00:00:39,258
-The answer comes first: valid, signed by Certly Demo Academy, not revoked.
+00:00:30,671 --> 00:00:40,226
+The answer comes first: valid, not revoked. Certly also says what it did not check: who owns the signing wallet.
 
 5
-00:00:39,258 --> 00:00:47,340
-This is the PDF the learner received. The issuer signed its SHA-256 fingerprint on-chain. The QR code opens this verify page.
+00:00:40,226 --> 00:00:48,288
+This is the PDF the learner received. The issuer signed its SHA-256 fingerprint on-chain. The QR code opens its page.
 
 6
-00:00:47,340 --> 00:01:01,027
+00:00:48,288 --> 00:01:02,310
 Anyone can compute that fingerprint on their own computer. The file itself is never uploaded.
 
 7
-00:01:01,027 --> 00:01:09,579
+00:01:02,310 --> 00:01:10,856
 Paste it into the certificate page. The PDF matches.
 
 8
-00:01:09,579 --> 00:01:26,083
+00:01:10,856 --> 00:01:25,040
 Now someone edits the name in the PDF. It looks just as real.
 
 9
-00:01:26,083 --> 00:01:34,366
+00:01:25,040 --> 00:01:32,364
 But its fingerprint is different, and Certly says so: does not match.
 
 10
-00:01:34,366 --> 00:01:42,371
+00:01:32,364 --> 00:01:40,365
 If an issuer makes a mistake, they revoke it. The certificate stays public, marked revoked, with the reason.
 
 11
-00:01:42,371 --> 00:01:47,692
+00:01:40,365 --> 00:01:46,692
 Nobody can quietly delete history.
 
 12
-00:01:47,692 --> 00:01:57,745
+00:01:46,692 --> 00:01:58,277
 Learners get one link for all their certificates, ready for a CV. Accepted means the learner confirmed it with their own wallet.
 
 13
-00:01:57,745 --> 00:02:12,527
-Issuing is one signed transaction. Register once, then sign each certificate from your wallet.
+00:01:58,277 --> 00:02:08,624
+Issuers do everything from forms in gnoweb, for one person or a whole class of up to 50.
 
 14
-00:02:12,527 --> 00:02:21,676
-Every certificate in this table was issued that way, one at a time or as a batch.
+00:02:08,624 --> 00:02:18,186
+The certificate is real. But is the school any good? An accreditor can stand behind a school, and the page shows who it is.
 
 15
-00:02:21,676 --> 00:02:32,751
-Issuers can also use these forms in gnoweb: register, issue, issue to a whole class of up to 50, revoke, and accept.
+00:02:18,186 --> 00:02:28,071
+This second realm is a door. It has no list of schools. It trusts one accreditor, and asks Certly the rest.
 
 16
-00:02:32,751 --> 00:02:45,898
-Other realms can use it too. HasCert answers in a single lookup, so a DAO or a course realm can gate features on a real certificate.
+00:02:28,071 --> 00:02:34,983
+A learner from an accredited school. The door is open.
 
 17
-00:02:45,898 --> 00:02:55,961
-And it says what it does not prove. The chain proves which wallet signed. Check that wallet on the issuer's own website.
+00:02:34,983 --> 00:02:44,218
+Same learner, same course, another school. Its accreditation was withdrawn, so the door is closed.
 
 18
-00:02:55,961 --> 00:03:02,969
+00:02:44,218 --> 00:02:52,289
+The learner keeps the certificate. It is still valid, with a clear warning about the school.
+
+19
+00:02:52,289 --> 00:02:59,302
 Certly. Live on Gno.land testnet. Code and tests on GitHub.

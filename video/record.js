@@ -4,11 +4,13 @@ const fs = require('fs');
 const path = require('path');
 
 const [OUT, LEARNER, SUNSET] = process.argv.slice(2); // output folder, learner wallet, second school wallet
-const BASE = 'https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/certly/v3';
+const HOST = process.env.CERTLY_HOST || 'https://onyx.testnets.gno.land'; // set to http://127.0.0.1:8888 to record from gnodev
+const LOCAL = HOST.includes('127.0.0.1'); // a local recording must not claim to be the testnet
+const BASE = HOST + '/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/certly/v3';
 const ME = 'g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7';
 const HASH = 'FD02540E72D57CCF405E0AB281E80469A1F24AAB527C5D5E01D3F3C36649D06A'; // samples/grb-2026-001.pdf
 const FAKE = 'A7CF2DBB1649AC2DC4A894F7B4BA4AFCE8AAE3E8495463D1CA719B1BC9F86681'; // samples/grb-2026-001-tampered.pdf
-const DOOR = 'https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/door/v1';
+const DOOR = HOST + '/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/door/v1';
 const SAMPLES = path.join(__dirname, '..', 'samples');
 
 const card = (big, small = '') => `<html><body style="margin:0;background:#0f1115;color:#f2f2f2;font-family:Segoe UI,Arial;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;text-align:center">
@@ -69,7 +71,7 @@ const term = (title, lines) => `<html><body style="margin:0;background:#1e1e1e;c
   await go(DOOR + ':check?holder=' + LEARNER + '&school=' + SUNSET); await mark('accreditation was withdrawn'); scene('Same learner, same course, another school. Its accreditation was withdrawn, so the door is closed.'); await wait(7500);
   await go(BASE + ':ref/' + SUNSET + '/sun-2025-014'); await mark('Accreditation withdrawn'); scene('The learner keeps the certificate. It is still valid, with a clear warning about the school.'); await wait(8000);
   // 10
-  await page.goto('about:blank'); await page.setContent(card('Certly', 'Live on Gno.land testnet onyx-1<br>onyx.testnets.gno.land/r/g1arsnq04.../certly/v3<br>github.com/QuyTu9868/certly-gno<br>Open source, MIT')); scene('Certly. Live on Gno.land testnet. Code and tests on GitHub.'); await wait(7000);
+  await page.goto('about:blank'); await page.setContent(card('Certly', (LOCAL ? 'Recorded on a local Gno.land chain (gnodev) with demo data' : 'Live on Gno.land testnet onyx-1<br>onyx.testnets.gno.land/r/g1arsnq04.../certly/v3') + '<br>github.com/QuyTu9868/certly-gno<br>Open source, MIT')); scene(LOCAL ? 'Certly. This demo ran on a local Gno chain. Code and tests are on GitHub.' : 'Certly. Live on Gno.land testnet. Code and tests on GitHub.'); await wait(7000);
 
   const end = (Date.now() - t0) / 1000;
   await ctx.close(); await browser.close();
