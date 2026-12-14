@@ -1,3 +1,5 @@
+<img src="logo/certly-logo.png" alt="Certly logo" width="120">
+
 # Certly
 
 Certificates anyone can check, and accreditation that can be withdrawn. Two small Gno realms on Gno.land.
@@ -7,6 +9,8 @@ A school signs each certificate from its wallet. An employer opens a link and se
 Then comes the harder question: is the school itself any good? In Certly an accreditor can stand behind a school, and take that back. The moment it does, every page and every realm that relies on that school sees the change. The learner's certificate is not touched.
 
 **Live on testnet (onyx-1):** [Certly](https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/certly/v3) and [The Door](https://onyx.testnets.gno.land/r/g1arsnq04n6vve7a99uq7mecnmfl9zx9wq8wlrq7/door/v1), a realm that uses it as its lock.
+
+**Demo video:** https://youtu.be/_YUHh7wx284
 
 **Source code:** https://github.com/QuyTu9868/certly-gno
 
